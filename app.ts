@@ -23,6 +23,9 @@ module.exports = class GemstoneLightsApp extends Homey.App {
     let username = process.env.GEMSTONE_USERNAME;
     let password = process.env.GEMSTONE_PASSWORD;
 
+    username = 'miguelcastro67@gmail.com';// '160260';
+    password = 'fyrkux-cenGo5-davtan';
+
     if (!username || !password) {
       this.log(
         'Gemstone cloud initialization skipped: credentials not provided.',
@@ -69,7 +72,7 @@ module.exports = class GemstoneLightsApp extends Homey.App {
 
     console.log('---- Gemstone Cloud Endpoint Probe Complete ----');
     */
-
+   
     this.flowManager = new FlowManager(
       this,
       this.catalogManager,
