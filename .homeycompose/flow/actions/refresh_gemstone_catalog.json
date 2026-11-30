@@ -1,0 +1,8 @@
+{
+  "title": {
+    "en": "Refresh Gemstone catalog"
+  },
+  "hint": {
+    "en": "Reloads catalog data from Gemstone Cloud."
+  }
+}

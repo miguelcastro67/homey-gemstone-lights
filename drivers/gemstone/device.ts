@@ -1,13 +1,22 @@
 'use strict';
 
 import Homey from 'homey';
-
 import { GemstoneClient } from '../../src/clients/GemstoneClient';
+import { CurrentlyPlaying, GemstonePattern } from '../../src/models/GemstoneModels';
+
+const CURRENT_PATTERN_CAPABILITY = 'gemstone_current_pattern';
+const NO_ACTIVE_SOLID_COLOR = 'No active solid color';
+type PlaybackToken = Awaited<ReturnType<Homey.Device['homey']['flow']['createToken']>>;
 
 module.exports = class GemstoneDevice extends Homey.Device {
 
   private client!: GemstoneClient;
   private pollInterval?: NodeJS.Timeout;
+  private observedPlayback?: CurrentlyPlaying;
+  private currentPatternToken?: PlaybackToken;
+  private publishedPatternName?: string;
+  private currentSolidColorToken?: PlaybackToken;
+  private publishedSolidColor = NO_ACTIVE_SOLID_COLOR;
 
   private consecutivePollFailures = 0;
 
@@ -26,6 +35,33 @@ module.exports = class GemstoneDevice extends Homey.Device {
     this.log(`Initializing Gemstone Hub2 at ${host}`);
 
     this.client = new GemstoneClient(host);
+
+    if (!this.hasCapability(CURRENT_PATTERN_CAPABILITY)) {
+      await this.addCapability(CURRENT_PATTERN_CAPABILITY);
+    }
+
+    const tokenSuffix = Buffer.from(String(this.getData().id), 'utf8').toString('hex');
+    try {
+      this.currentPatternToken = await this.homey.flow.createToken(
+        `gemstone_current_pattern_${tokenSuffix}`,
+        { type: 'string', title: `Current Pattern (${this.getName()})`, value: '' },
+      );
+    } catch (error) {
+      this.error('Failed to register Gemstone Current Pattern tag', error);
+    }
+
+    try {
+      this.currentSolidColorToken = await this.homey.flow.createToken(
+        `gemstone_current_solid_color_${tokenSuffix}`,
+        {
+          type: 'string',
+          title: `Current Solid Color (${this.getName()})`,
+          value: NO_ACTIVE_SOLID_COLOR,
+        },
+      );
+    } catch (error) {
+      this.error('Failed to register Gemstone Current Solid Color tag', error);
+    }
 
     this.registerCapabilityListener('onoff',
       async (value: boolean) => {
@@ -136,11 +172,92 @@ module.exports = class GemstoneDevice extends Homey.Device {
     }, 60_000);
   }
 
+  public async playPattern(pattern: GemstonePattern): Promise<void> {
+    this.log(`Playing Pattern: ${pattern.name}`);
+
+    await this.client.playPattern(pattern);
+    await this.refreshState();
+
+    this.log(`Pattern playback requested: ${pattern.name}`);
+  }
+
+  public getObservedPlayback(): CurrentlyPlaying {
+    if (!this.observedPlayback) {
+      throw new Error('Gemstone Hub2 playback state is unknown');
+    }
+
+    return this.observedPlayback;
+  }
+
+  public async playSolidColor(color: number): Promise<void> {
+    await this.client.playSolidColor(color);
+    await this.refreshState();
+  }
+
+  private async updateCurrentPattern(name: string): Promise<void> {
+    if (this.currentPatternToken && this.publishedPatternName !== name) {
+      try {
+        await this.currentPatternToken.setValue(name);
+        this.publishedPatternName = name;
+      } catch (error) {
+        this.error('Failed to publish Gemstone Current Pattern tag', error);
+      }
+    }
+
+    if (this.getCapabilityValue(CURRENT_PATTERN_CAPABILITY) !== name) {
+      await this.setCapabilityValue(CURRENT_PATTERN_CAPABILITY, name)
+        .catch(error => this.error('Failed to update Gemstone Current Pattern', error));
+    }
+  }
+
+  private async updateCurrentSolidColor(value: string): Promise<void> {
+    if (this.currentSolidColorToken && this.publishedSolidColor !== value) {
+      try {
+        await this.currentSolidColorToken.setValue(value);
+        this.publishedSolidColor = value;
+      } catch (error) {
+        this.error('Failed to publish Gemstone Current Solid Color tag', error);
+      }
+    }
+  }
+
   /**
    * Reads the current Hub2 state and updates Homey capabilities.
    */
   private async refreshState(): Promise<void> {
-    const state = await this.client.getCurrentlyPlaying();
+    let state: CurrentlyPlaying;
+    try {
+      state = await this.client.getCurrentlyPlaying();
+    } catch (error) {
+      this.observedPlayback = undefined;
+      await this.updateCurrentPattern('');
+      await this.updateCurrentSolidColor(NO_ACTIVE_SOLID_COLOR);
+      throw error;
+    }
+
+    const previous = this.observedPlayback;
+    this.observedPlayback = state;
+    const previousPattern = previous?.onState ? previous.pattern : undefined;
+    const activePattern = state.onState ? state.pattern : undefined;
+    await this.updateCurrentPattern(activePattern?.name ?? '');
+    const previousColor = previous?.onState && !previous.pattern ? previous.color : undefined;
+    const activeColor = state.onState && !state.pattern ? state.color : undefined;
+    const solidColor = activeColor === undefined
+      ? NO_ACTIVE_SOLID_COLOR
+      : (activeColor >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    await this.updateCurrentSolidColor(solidColor);
+
+    if (previous && activeColor !== undefined && previousColor !== activeColor) {
+      void this.homey.flow.getDeviceTriggerCard('gemstone_solid_color_changed')
+        .trigger(this, { solid_color: solidColor })
+        .catch(error => this.error('Failed to trigger Gemstone solid color Flow', error));
+    }
+
+    if (previous && activePattern && previousPattern?.id !== activePattern.id) {
+      void this.homey.flow.getDeviceTriggerCard('gemstone_active_pattern_changed')
+        .trigger(this, { pattern: activePattern.name })
+        .catch(error => this.error('Failed to trigger Gemstone Pattern Flow', error));
+    }
 
     //this.log('RAW CURRENTLY PLAYING:', JSON.stringify(state, null, 2));
 
@@ -161,6 +278,16 @@ module.exports = class GemstoneDevice extends Homey.Device {
     if (this.pollInterval) {
       this.homey.clearInterval(this.pollInterval);
     }
+
+    const token = this.currentPatternToken;
+    this.currentPatternToken = undefined;
+    await token?.unregister()
+      .catch(error => this.error('Failed to unregister Gemstone Current Pattern tag', error));
+
+    const solidColorToken = this.currentSolidColorToken;
+    this.currentSolidColorToken = undefined;
+    await solidColorToken?.unregister()
+      .catch(error => this.error('Failed to unregister Gemstone Current Solid Color tag', error));
 
     this.log('Gemstone Hub2 device deleted');
   }

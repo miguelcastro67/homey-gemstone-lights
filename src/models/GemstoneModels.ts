@@ -37,6 +37,7 @@ export interface GemstonePattern {
   speed: number;
   direction: number;
   colors: number[];
+  extraParameters?: Record<string, { value: number } | number>;
 }
 
 export interface CurrentlyPlaying {

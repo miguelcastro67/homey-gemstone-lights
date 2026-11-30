@@ -1,0 +1,38 @@
+{
+  "title": {
+    "en": "A specific Pattern !{{is|isn't}} playing"
+  },
+  "titleFormatted": {
+    "en": "From [[folder]], [[pattern]] !{{is|isn't}} playing"
+  },
+  "hint": {
+    "en": "Choose a folder, then choose a Pattern to check on the selected controller."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=gemstone"
+    },
+    {
+      "name": "folder",
+      "type": "autocomplete",
+      "title": {
+        "en": "Folder"
+      },
+      "placeholder": {
+        "en": "Choose a Pattern folder"
+      }
+    },
+    {
+      "name": "pattern",
+      "type": "autocomplete",
+      "title": {
+        "en": "Pattern"
+      },
+      "placeholder": {
+          "en": "Select a folder first"
+      }
+    }
+  ]
+}

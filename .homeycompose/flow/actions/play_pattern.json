@@ -1,0 +1,38 @@
+{
+  "title": {
+    "en": "Play Pattern"
+  },
+  "titleFormatted": {
+    "en": "From [[folder]], play [[pattern]]"
+  },
+  "hint": {
+    "en": "Turns the lights on and plays the selected Pattern."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=gemstone"
+    },
+    {
+      "name": "folder",
+      "type": "autocomplete",
+      "title": {
+        "en": "Folder"
+      },
+      "placeholder": {
+        "en": "Choose a Pattern folder"
+      }
+    },
+    {
+      "name": "pattern",
+      "type": "autocomplete",
+      "title": {
+        "en": "Pattern"
+      },
+      "placeholder": {
+        "en": "Choose a Pattern"
+      }
+    }
+  ]
+}

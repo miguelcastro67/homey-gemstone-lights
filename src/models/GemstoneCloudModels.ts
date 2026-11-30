@@ -176,6 +176,7 @@ export interface GemstoneCloudPattern {
   ownerId: string;
   createdAt: number;
   lastUpdatedAt: number;
+  userModifiedPatternData?: Partial<GemstonePatternData>;
 
   [key: string]: unknown;
 }

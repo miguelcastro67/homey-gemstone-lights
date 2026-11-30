@@ -1,5 +1,6 @@
 import {
   CurrentlyPlaying,
+  GemstonePattern,
   GemstoneShadow,
   HubSettings,
 } from '../models/GemstoneModels';
@@ -105,6 +106,41 @@ export class GemstoneClient implements IGemstoneClient {
     if (!response.ok) {
       throw new Error(
         `Gemstone request failed: ${response.status} ${response.statusText}`,
+      );
+    }
+  }
+
+  public async playPattern(pattern: GemstonePattern): Promise<void> {
+    await this.writePlayback({ onState: true, pattern }, 'Pattern');
+  }
+
+  public async playSolidColor(color: number): Promise<void> {
+    await this.writePlayback({ onState: true, color }, 'solid color');
+  }
+
+  private async writePlayback(currentlyPlaying: CurrentlyPlaying, kind: string): Promise<void> {
+    const response = await fetch(
+      `${this.baseUrl}/device-control/play`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          state: {
+            desired: {
+              currentlyPlaying,
+              origin: 'control4',
+            },
+          },
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Gemstone ${kind} playback failed: `
+        + `${response.status} ${response.statusText}`,
       );
     }
   }

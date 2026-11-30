@@ -27,6 +27,266 @@
     "name": "Miguel Castro",
     "email": "miguelcastro67@gmail.com"
   },
+  "flow": {
+    "conditions": [
+      {
+        "title": {
+          "en": "A specific Pattern !{{is|isn't}} playing"
+        },
+        "titleFormatted": {
+          "en": "From [[folder]], [[pattern]] !{{is|isn't}} playing"
+        },
+        "hint": {
+          "en": "Choose a folder, then choose a Pattern to check on the selected controller."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=gemstone"
+          },
+          {
+            "name": "folder",
+            "type": "autocomplete",
+            "title": {
+              "en": "Folder"
+            },
+            "placeholder": {
+              "en": "Choose a Pattern folder"
+            }
+          },
+          {
+            "name": "pattern",
+            "type": "autocomplete",
+            "title": {
+              "en": "Pattern"
+            },
+            "placeholder": {
+              "en": "Select a folder first"
+            }
+          }
+        ],
+        "id": "gemstone_selected_pattern_playing"
+      },
+      {
+        "id": "gemstone_pattern_brightness_at_least",
+        "title": {
+          "en": "Pattern brightness is at least…"
+        },
+        "titleFormatted": {
+          "en": "Pattern brightness is at least [[percentage]]%"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          },
+          {
+            "name": "percentage",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          }
+        ]
+      },
+      {
+        "id": "gemstone_pattern_playing",
+        "title": {
+          "en": "A Pattern !{{is|isn't}} playing"
+        },
+        "hint": {
+          "en": "Checks the latest playback state reported to Homey."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          }
+        ]
+      },
+      {
+        "id": "gemstone_solid_color_playing",
+        "title": {
+          "en": "A solid color !{{is|isn't}} playing"
+        },
+        "hint": {
+          "en": "Checks for direct solid-color playback in the latest state reported to Homey."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Play Pattern"
+        },
+        "titleFormatted": {
+          "en": "From [[folder]], play [[pattern]]"
+        },
+        "hint": {
+          "en": "Turns the lights on and plays the selected Pattern."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=gemstone"
+          },
+          {
+            "name": "folder",
+            "type": "autocomplete",
+            "title": {
+              "en": "Folder"
+            },
+            "placeholder": {
+              "en": "Choose a Pattern folder"
+            }
+          },
+          {
+            "name": "pattern",
+            "type": "autocomplete",
+            "title": {
+              "en": "Pattern"
+            },
+            "placeholder": {
+              "en": "Choose a Pattern"
+            }
+          }
+        ],
+        "id": "play_pattern"
+      },
+      {
+        "title": {
+          "en": "Refresh Gemstone catalog"
+        },
+        "hint": {
+          "en": "Reloads catalog data from Gemstone Cloud."
+        },
+        "id": "refresh_gemstone_catalog"
+      },
+      {
+        "id": "gemstone_pick_solid_color",
+        "title": {
+          "en": "Pick solid color"
+        },
+        "titleFormatted": {
+          "en": "Pick solid color [[color]]"
+        },
+        "hint": {
+          "en": "Uses the RGB channels with the dedicated white channel off."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          },
+          {
+            "name": "color",
+            "type": "color",
+            "title": {
+              "en": "Color"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gemstone_play_solid_color",
+        "title": {
+          "en": "Play solid color"
+        },
+        "titleFormatted": {
+          "en": "Play solid color [[color]]"
+        },
+        "hint": {
+          "en": "Enter an eight-digit Gemstone color code, such as one reported by the Solid color tag."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          },
+          {
+            "name": "color",
+            "type": "text",
+            "title": {
+              "en": "Color code"
+            },
+            "placeholder": {
+              "en": "Eight hex digits"
+            }
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "gemstone_solid_color_changed",
+        "title": {
+          "en": "The active solid color changes"
+        },
+        "hint": {
+          "en": "Fires when a direct solid color starts or changes."
+        },
+        "tokens": [
+          {
+            "name": "solid_color",
+            "type": "string",
+            "title": {
+              "en": "Solid color"
+            },
+            "example": {
+              "en": "000000FF"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          }
+        ]
+      },
+      {
+        "id": "gemstone_active_pattern_changed",
+        "title": {
+          "en": "The active Pattern changes"
+        },
+        "hint": {
+          "en": "Fires when a Pattern starts or changes."
+        },
+        "tokens": [
+          {
+            "name": "pattern",
+            "type": "string",
+            "title": {
+              "en": "Pattern name"
+            },
+            "example": {
+              "en": "Halloween Classic"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=gemstone"
+          }
+        ]
+      }
+    ]
+  },
   "drivers": [
     {
       "name": {
@@ -35,7 +295,8 @@
       "class": "light",
       "capabilities": [
         "onoff",
-        "dim"
+        "dim",
+        "gemstone_current_pattern"
       ],
       "platforms": [
         "local"
@@ -62,5 +323,15 @@
       ],
       "id": "gemstone"
     }
-  ]
+  ],
+  "capabilities": {
+    "gemstone_current_pattern": {
+      "type": "string",
+      "title": {
+        "en": "Current Pattern"
+      },
+      "getable": true,
+      "setable": false
+    }
+  }
 }

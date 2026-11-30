@@ -1,6 +1,6 @@
 # Gemstone Lights Homey App --- TODO
 
-**Updated:** 2026-10-14 (end-of-session)
+**Updated:** 2026-11-29
 
 ## Product direction
 
@@ -70,36 +70,45 @@ arguments, tags/tokens and actions.
 -   [x] Create `FlowManager`.
 -   [x] Initialize it after catalog load.
 -   [x] Ensure it consumes `GemstoneCatalogManager`.
--   [ ] Implement first Gemstone-specific Flow cards after Pattern write
-    is proven.
--   [ ] Use built-in Homey on/off cards instead of redundant custom
+-   [x] Implement the first Gemstone Flow cards.
+-   [x] Use built-in Homey on/off cards instead of redundant custom
     power cards.
--   [ ] Dynamic Pattern/Folder selection.
+-   [x] Add folder-first Pattern selection for playback and the specific
+    Pattern condition; verify both warm-white presets on House Front.
+-   [x] Verify the Pattern and brightness conditions, including the
+    58% / 59% boundary and the live update to 100%.
+-   [x] Verify the Pattern and direct-color triggers fire independently
+    when switching modes on House Front.
+-   [x] Run the app-level Refresh Gemstone catalog action in Homey and
+    observe the refresh in the dev console.
 -   [ ] Device Group actions where supported.
 -   [ ] Zone/Design actions where supported.
--   [ ] Current playback tags/tokens where useful.
+-   [x] Add Current Pattern and Current Solid Color tags and verify
+    their values from a manual Flow.
+-   [ ] Verify the solid-color condition returns true during direct
+    playback. Its false case passed with a one-color Pattern.
 
-## NEXT --- Pattern playback write
+## Playback and next live checks
 
--   [ ] Add a temporary/local `playPattern()` path to `GemstoneClient`.
--   [ ] Define an explicit cloud-Pattern → local-Hub2 Pattern
-    conversion.
--   [ ] Prefer `userModifiedPatternData` where applicable based on
-    observed Gemstone behavior.
--   [ ] Supply required local fields such as `direction` /
-    `referencePatternId` appropriately.
--   [ ] Normalize `extraParameters` to the Hub2 value-only form where
-    required.
--   [ ] Test **Halloween Classic on House Front only**.
--   [ ] Verify physical playback and subsequent `currentlyPlaying`.
--   [ ] Remove temporary test scaffolding.
--   [ ] Promote proven logic into production Pattern playback
-    architecture.
+-   [x] Add local `playPattern()` and explicit cloud-to-Hub2 conversion.
+-   [x] Apply user-modified Pattern fields and normalize extra parameters
+    to values where required.
+-   [x] Verify both warm-white Pattern actions on House Front, including
+    the preset-specific fallbacks based on Hub2 readback.
+-   [x] Verify exact-code Play solid color on House Front.
+-   [x] Capture the RGBW slider values and verify the Hub2 byte order.
+-   [x] Add Pick solid color with the native Homey RGB palette. Verify
+    its label and palette in Homey and its conversion offline.
+-   [ ] Verify live playback from Pick solid color on House Front.
+-   [ ] Test Halloween Classic on House Front when convenient.
+-   [ ] Validate conversion and required fields for additional Patterns.
+-   [ ] Remove remaining development-only test scaffolding.
 
 ## Authentication / security
 
--   [x] Remove temporary credentials before the overnight/source-control
-    checkpoint.
+-   [ ] Keep local development credentials out of the source-control
+    commit and remove hardcoded overrides from the working copy before
+    sharing it.
 -   [ ] Build Homey account/login setup UX.
 -   [ ] Securely persist credentials/session data.
 -   [ ] Ensure passwords/tokens can never be committed.
